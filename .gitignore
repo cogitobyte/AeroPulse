@@ -1,0 +1,11 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.streamlit/
+.DS_Store
+artifacts/*.h5
+artifacts/*.pkl
+data/raw/*.csv
+data/processed/*.parquet
+data/processed/aqi_processed.parquet
