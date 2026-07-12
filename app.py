@@ -165,9 +165,9 @@ def load_multi_model_registry():
     if scaler_path.exists():
         scaler = joblib.load(scaler_path)
     model_files = {
-        "ANN (Baseline)": "ann_model.h5",
-        "LSTM (Temporal)": "lstm_model.h5",
-        "Bi-LSTM (Advanced Bidirectional)": "bilstm_model.h5"
+        "ANN Model": "ann_model.h5",
+        "LSTM Model": "lstm_model.h5",
+        "Bi-LSTM Model": "bilstm_model.h5"
     }
     if tf is not None:
         for name, file in model_files.items():
@@ -188,47 +188,47 @@ if 'last_inference' not in st.session_state:
     st.session_state.last_inference = None
 
 # --- Main Page Branding & Global Selection ---
-st.title("🌪️ Atmospheric Synthesis Core")
+st.title("🌪️ Air Quality Prediction System")
 st.markdown("---")
 
 # Spanning Model Selection positioned above Tabs
 m_col1, m_col2 = st.columns([4, 1])
 with m_col1:
     selected_model = st.selectbox(
-        "Inference Architecture",
-        options=["All Models (Ensemble Consensus)"] + list(registry.keys()),
-        help="Select a specific neural architecture or an ensemble consensus average."
+        "Prediction Model",
+        options=["Combined AI Model"] + list(registry.keys()),
+        help="Select a specific model or the combined AI model."
     )
 with m_col2:
     st.write(" ") # Padding for alignment
-    if st.button("🔄 Refresh System"):
+    if st.button("🔄 Refresh Data"):
         st.cache_resource.clear()
         st.session_state.last_inference = None
         st.rerun()
 
-tab1, tab2 = st.tabs(["🚀 Real-time Prediction", "📊 Model Comparison"])
+tab1, tab2 = st.tabs(["🚀 Air Quality Prediction", "📊 Compare Models"])
 
 # --- TAB 1: Real-time Prediction (Balanced 3-Column Work Grid) ---
 with tab1:
     col1, col2, col3 = st.columns([1, 1.3, 1.3], gap="large")
     
-    # COLUMN 1: Environmental Telemetry Inputs
+    # COLUMN 1: Environmental Input Parameters
     with col1:
-        st.subheader("📡 Telemetry")
+        st.subheader("📡 Input Parameters")
         pm10 = st.slider("PM10 (ug/m³)", 0.0, 500.0, 55.0)
         no2 = st.slider("NO2 (ug/m³)", 0.0, 200.0, 35.0)
         so2 = st.slider("SO2 (ug/m³)", 0.0, 150.0, 12.0)
         ws = st.slider("Wind Speed (m/s)", 0.0, 15.0, 2.8)
         month = st.selectbox("Season/Month", range(1, 13), index=5)
         hour = st.selectbox("Time of Day (24h)", range(24), index=12)
-        predict_btn = st.button("RUN NEURAL INFERENCE")
+        predict_btn = st.button("PREDICT AIR QUALITY")
 
     # PREDICTION EXECUTION BLOCK
     if predict_btn:
         if not registry or scaler is None:
             st.error("Neural artifacts missing.")
         else:
-            with st.spinner("Analyzing atmospheric fidelity..."):
+            with st.spinner("Analyzing air quality data..."):
                 p_int = pm10 * 100.0
                 d_int = pm10 / (ws + 0.1)
                 raw_feat = np.array([[pm10, no2, so2, ws, month, hour, p_int, d_int]])
@@ -243,7 +243,7 @@ with tab1:
                         p = model.predict(scaled_seq, verbose=0)[0][0]
                     preds[name] = float(p)
                 
-                target_val = float(np.mean(list(preds.values()))) if selected_model == "All Models (Ensemble Consensus)" else preds.get(selected_model, 0.0)
+                target_val = float(np.mean(list(preds.values()))) if selected_model == "Combined AI Model" else preds.get(selected_model, 0.0)
                 st.session_state.last_inference = {'target_val': target_val, 'predictions_map': preds}
                 st.rerun()
 
@@ -254,16 +254,16 @@ with tab1:
             target_val = inf['target_val']
             
             if target_val < 60.0:
-                sky_class, pill_class, header = "sky-clean", "pill-green", "🌤️ HORIZON INTEGRITY: HIGH VISIBILITY"
-                badges = ["[SAFE]", "[OPTIMAL]", "[100% CAPACITY]"]
+                sky_class, pill_class, header = "sky-clean", "pill-green", "🌤️ Visibility: Good"
+                badges = ["[SAFE]", "[NORMAL]", "[NORMAL]"]
                 p_conf = (15, "rgba(255, 255, 255, 0.8)", "horizon-sweep", "2s")
             elif target_val <= 120.0:
-                sky_class, pill_class, header = "sky-haze", "pill-amber", "🌫️ HORIZON INTEGRITY: PHOTOCHEMICAL SUSPENSION"
-                badges = ["[ALERT]", "[MODERATE]", "[85% EFFICIENCY]"]
+                sky_class, pill_class, header = "sky-haze", "pill-amber", "🌫️ Visibility: Moderate Haze"
+                badges = ["[ALERT]", "[MODERATE]", "[WARNING]"]
                 p_conf = (35, "rgba(251, 192, 45, 0.6)", "haze-swirl", "8s")
             else:
-                sky_class, pill_class, header = "sky-severe", "pill-red", "🚨 HORIZON INTEGRITY: SEVERE INVERSION STAGMANCY"
-                badges = ["[CRITICAL]", "[DIVERTED]", "[THROTTLED]"]
+                sky_class, pill_class, header = "sky-severe", "pill-red", "🚨 Visibility: Severe Smog"
+                badges = ["[CRITICAL]", "[RESTRICTED]", "[CRITICAL]"]
                 p_conf = (75, "rgba(100, 10, 10, 0.9)", "inversion-vibrate", "10s")
 
             p_html = ""
@@ -276,13 +276,13 @@ with tab1:
             # City Pillars Grid
             b_col1, b_col2, b_col3 = st.columns(3)
             with b_col1:
-                st.markdown('<div class="pillar-label">🏥 Civic</div>', unsafe_allow_html=True)
+                st.markdown('<div class="pillar-label">🏥 Public Safety</div>', unsafe_allow_html=True)
                 st.markdown(f'<div class="status-pill {pill_class}">{badges[0]}</div>', unsafe_allow_html=True)
             with b_col2:
-                st.markdown('<div class="pillar-label">🚦 Traffic</div>', unsafe_allow_html=True)
+                st.markdown('<div class="pillar-label">🚦 Traffic Impact</div>', unsafe_allow_html=True)
                 st.markdown(f'<div class="status-pill {pill_class}">{badges[1]}</div>', unsafe_allow_html=True)
             with b_col3:
-                st.markdown('<div class="pillar-label">🏭 Grid</div>', unsafe_allow_html=True)
+                st.markdown('<div class="pillar-label">🏭 System Status</div>', unsafe_allow_html=True)
                 st.markdown(f'<div class="status-pill {pill_class}">{badges[2]}</div>', unsafe_allow_html=True)
             st.markdown('</div>', unsafe_allow_html=True)
         else:
@@ -296,7 +296,7 @@ with tab1:
                 mode = "gauge+number",
                 value = target_val,
                 domain = {'x': [0, 1], 'y': [0, 1]},
-                title = {'text': "Predicted PM2.5 (ug/m³)", 'font': {'size': 16, 'color': '#d0d0d0'}},
+                title = {'text': "Predicted PM2.5 Level (ug/m³)", 'font': {'size': 16, 'color': '#d0d0d0'}},
                 gauge = {
                     'axis': {'range': [None, 300], 'tickwidth': 1, 'tickcolor': "#8b949e"},
                     'bar': {'color': "#4facfe"},
@@ -316,26 +316,26 @@ with tab1:
             st.plotly_chart(fig, use_container_width=True)
             
             if target_val < 60:
-                st.markdown('<div class="status-banner banner-green">🍃 Pristine Air Quality — Safe for all outdoor activities.</div>', unsafe_allow_html=True)
+                st.markdown('<div class="status-banner banner-green">🍃 Air Quality is Good. Safe for Outdoor Activities.</div>', unsafe_allow_html=True)
             elif target_val <= 120:
-                st.markdown('<div class="status-banner banner-yellow">😷 Moderate Pollution Load — Sensitive groups should minimize exertion.</div>', unsafe_allow_html=True)
+                st.markdown('<div class="status-banner banner-yellow">😷 Air Quality is Moderate. Sensitive groups should avoid strenuous activities.</div>', unsafe_allow_html=True)
             else:
-                st.markdown('<div class="status-banner banner-red">🚨 Hazardous Condition — Everyone should minimize outdoor exposure.</div>', unsafe_allow_html=True)
+                st.markdown('<div class="status-banner banner-red">🚨 Air Quality is Hazardous. Avoid outdoor exposure.</div>', unsafe_allow_html=True)
         else:
             st.markdown('<div class="aura-card" style="justify-content: center; min-height: 220px; border: none; background: transparent;"><div style="color: #30363d; font-style: italic;">Inference Results Pending...</div></div>', unsafe_allow_html=True)
 
-# --- TAB 2: Model Comparison ---
+# --- TAB 2: Compare Models ---
 with tab2:
-    st.subheader("📈 Multi-Architecture Benchmark")
+    st.subheader("📈 Compare Models")
     if st.session_state.last_inference:
         pmap = st.session_state.last_inference['predictions_map']
         mean_val = np.mean(list(pmap.values()))
         
         # 1. Performance Table
         comp_df = pd.DataFrame({
-            "Neural Architecture": list(pmap.keys()),
-            "Predicted PM2.5 (ug/m³)": [f"{v:.2f}" for v in pmap.values()],
-            "Delta from Mean": [f"{abs(v - mean_val):.2f}" for v in pmap.values()]
+            "Prediction Model": list(pmap.keys()),
+            "Predicted PM2.5 Level": [f"{v:.2f}" for v in pmap.values()],
+            "Difference from Average": [f"{abs(v - mean_val):.2f}" for v in pmap.values()]
         })
         st.table(comp_df)
         
@@ -346,14 +346,17 @@ with tab2:
         predictions = [float(v) for v in pmap.values()]
         deltas = [abs(v - mean_val) for v in pmap.values()]
         
+        # Abbreviate model names for graph axes to prevent visual clipping
+        short_models = [name.split(" ")[0] for name in models]
+        
         categorical_colors = ['#00f2fe', '#7f00ff', '#ff007f']
         
         # GRAPH 1: Absolute Magnitude Comparison
         with g_col1:
-            st.markdown("##### 📊 Prediction Magnitude")
+            st.markdown("##### 📊 Prediction Levels")
             fig_bar = go.Figure(data=[
                 go.Bar(
-                    x=models,
+                    x=short_models,
                     y=predictions,
                     text=[f"{v:.2f}" for v in predictions],
                     textposition='auto',
@@ -373,10 +376,10 @@ with tab2:
             
         # GRAPH 2: Variance Analytics (Consensus Deviation Profile)
         with g_col2:
-            st.markdown("##### 📉 Ensemble Consensus Variance")
+            st.markdown("##### 📉 Model Difference from Average")
             fig_delta = go.Figure(data=[
                 go.Bar(
-                    y=models, # Swapped axes for a sleek horizontal divergence layout
+                    y=short_models, # Swapped axes for a sleek horizontal divergence layout
                     x=deltas,
                     text=[f"±{v:.2f}" for v in deltas],
                     textposition='auto',
@@ -392,7 +395,7 @@ with tab2:
             fig_delta.update_layout(
                 paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
                 font={'color': "#e0e0e0", 'family': "Arial"},
-                xaxis_title="Delta Variation (|x - μ|)",
+                xaxis_title="Difference Value",
                 height=340, margin=dict(l=40, r=40, t=10, b=40),
                 xaxis=dict(gridcolor="#22272e", zerolinecolor="#22272e", showgrid=True),
                 yaxis=dict(showgrid=False, autorange="reversed") # Keeps model ordering perfectly uniform with the table
