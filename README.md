@@ -167,14 +167,4 @@ For detailed deployment notes, check [DEPLOY.md](DEPLOY.md).
 
 ---
 
-## 📄 License
 
-This project is licensed under the **MIT License** — feel free to use and adapt it for academic or personal projects.
-
----
-
-## 👨‍💻 Author & Acknowledgments
-
-* **Developer:** 2nd-Year Computer Science / AI Student
-* **Project Name:** AeroPulse (Atmospheric Synthesis Core)
-* **Framework:** Built with TensorFlow, Streamlit, and Scikit-Learn.
